@@ -1,0 +1,30 @@
+# Render "Blueprint": New + > Blueprint > pick your repository. See DEPLOY.md.
+services:
+  - type: web
+    name: school-admission-portal
+    runtime: node
+    plan: starter          # paid plan: needed for the persistent disk (your data) and for sending email
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/status
+    disk:
+      name: school-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: SCHOOL_NAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PUBLIC_URL
+        sync: false        # e.g. https://admissions.yourschool.ug
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: COUNTRY_CODE
+        value: "256"
