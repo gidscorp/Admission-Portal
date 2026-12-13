@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Apply for admission</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500;600&display=swap"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="crest" id="crest" aria-hidden="true">S</div>
+  <div><div class="name" id="brand">School</div><div class="sub">Admissions office</div></div>
+</div></div>
+
+<section class="intro"><div class="in">
+  <h1 id="school">Apply for admission</h1>
+  <p>Fill in the form once and we will reply to the parent email address you give. It takes about ten minutes.</p>
+</div></section>
+
+<div class="layout">
+<main>
+  <div id="closed" class="msg err hidden">Admissions are closed right now. Please check back later.</div>
+  <div id="done" class="card done-card hidden">
+    <div class="tick" aria-hidden="true">&#10003;</div>
+    <h2>Application received</h2>
+    <p>Keep this reference number in case you need to contact us.</p>
+    <div class="ref" id="ref"></div>
+    <p>A confirmation email is on its way to the parent.</p>
+    <ol class="steps"><li><b>We review</b>Our team looks at the documents you sent.</li><li><b>You hear from us</b>The decision comes by email and text.</li><li><b>Next steps</b>Book an interview or download your letter online.</li></ol>
+    <p style="margin-top:22px"><a id="trackLink" href="track.html"><button type="button" class="gold">Track this application</button></a></p>
+    <p class="hint">You will need the reference number and the parent email address.</p>
+  </div>
+  <div id="error" class="msg err hidden" role="alert"></div>
+
+  <form id="form" novalidate>
+    <fieldset><legend>The student</legend>
+      <div class="student-grid">
+        <div class="photo-col">
+          <label class="req" for="photo">Passport photo</label>
+          <div class="photo-frame" id="frame" tabindex="0" role="button" aria-label="Choose passport photo">
+            <span id="frameText">Tap to choose a photo</span>
+          </div>
+          <div class="err-text" id="photoErr" style="display:none">Add a passport photo.</div>
+          <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+          <div class="photo-actions hidden" id="photoActions">
+            <button type="button" class="ghost sm" id="photoChange">Change</button>
+            <button type="button" class="ghost sm" id="photoRemove">Remove</button>
+          </div>
+          <div class="photo-meta" id="photoMeta">JPG, PNG or WebP, up to 2 MB. Face the camera against a plain background.</div>
+        </div>
+        <div>
+          <label class="req" for="student_name">Full names</label>
+          <input id="student_name" name="student_name" autocomplete="off" required>
+          <div class="row">
+            <div><label class="req" for="class">Class applying for</label><select id="class" name="class" required></select></div>
+            <div><label class="req" for="age">Age</label><input id="age" name="age" type="number" min="2" max="25" required></div>
+          </div>
+          <label class="req" for="gender">Gender</label>
+          <select id="gender" name="gender" required><option value="">Choose</option><option>Female</option><option>Male</option></select>
+          <label for="talents">Talents and interests</label>
+          <textarea id="talents" name="talents" rows="3" placeholder="Sports, music, art, debate, coding..."></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Previous school</legend>
+      <div class="row">
+        <div><label class="req" for="past_school_name">School name</label><input id="past_school_name" name="past_school_name" required></div>
+        <div><label class="req" for="past_school_contact">School phone or email</label><input id="past_school_contact" name="past_school_contact" required></div>
+      </div>
+      <label class="req" id="resultsLabel">Previous results</label>
+      <div class="dz" id="dz" tabindex="0" role="button" aria-labelledby="resultsLabel dzText">
+        <strong id="dzText">Drop files here or tap to choose</strong>
+        <span>Report card or result slip. PDF, JPG, PNG or WebP. Up to <b id="maxFiles">5</b> files, 5 MB each.</span>
+        <input id="results" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple>
+      </div>
+      <div class="err-text" id="resultsErr" style="display:none">Add at least one results document.</div>
+      <ul class="files" id="fileList" aria-live="polite"></ul>
+      <label for="past_results">Notes about the results <small>(optional)</small></label>
+      <textarea id="past_results" name="past_results" rows="2" placeholder="Anything we should know, e.g. which term these results are from"></textarea>
+    </fieldset>
+
+    <fieldset><legend>Parents or guardians</legend>
+      <label class="req" for="parent_names">Names</label><input id="parent_names" name="parent_names" required>
+      <label class="req" for="parent_occupations">Occupations</label><input id="parent_occupations" name="parent_occupations" required>
+      <label class="req" for="parent_email">Email address</label><input id="parent_email" name="parent_email" type="email" required>
+      <span class="hint">Use an email you check often. Our reply goes here.</span>
+      <label class="req" for="parent_phone">Phone number</label><input id="parent_phone" name="parent_phone" type="tel" inputmode="tel" placeholder="0772 123456" autocomplete="tel" required>
+      <span class="hint">We may send you a text message about this application.</span>
+    </fieldset>
+
+    <fieldset id="feeBox" class="hidden"><legend>Application fee</legend>
+      <p class="help">Pay <b id="feeAmount"></b> by mobile money, then enter the transaction ID from the confirmation message.</p>
+      <p id="feeHow" style="white-space:pre-line;margin:0 0 4px"></p>
+      <label for="payment_ref">Mobile money transaction ID</label><input id="payment_ref" name="payment_ref" autocomplete="off" placeholder="e.g. 8F3K29XQ7">
+    </fieldset>
+
+    <div class="submit-bar">
+      <button class="gold" id="submit" type="submit">Submit application</button>
+      <small>Fields marked * are required.</small>
+    </div>
+  </form>
+</main>
+
+<aside class="side">
+  <div class="card">
+    <h2>Have these ready</h2>
+    <ul>
+      <li>Passport photo<small>JPG, PNG or WebP, up to 2 MB</small></li>
+      <li>Previous results<small>Scan or photo of the report card</small></li>
+      <li>Previous school contact<small>Phone number or email</small></li>
+      <li>Parent email and phone<small>We reply here with our decision</small></li>
+    </ul>
+  </div>
+</aside>
+</div>
+<footer class="foot"><span id="footName">Admissions office</span><span><a href="track.html">Track an application</a> &middot; <a href="admin.html">Staff sign in</a></span></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const MAX_PHOTO = 2 * 1024 * 1024, MAX_DOC = 5 * 1024 * 1024;
+let maxFiles = 5, resultFiles = [], photoFile = null, photoURL = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const size = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+
+fetch('/api/status').then(r => r.json()).then(s => {
+  $('school').textContent = 'Apply to ' + s.school;
+  $('brand').textContent = s.school; $('footName').textContent = s.school + ' Admissions office';
+  $('crest').textContent = (s.school.trim()[0] || 'S').toUpperCase();
+  document.title = 'Apply to ' + s.school;
+  if (s.fee && s.fee.amount > 0) {
+    $('feeBox').classList.remove('hidden'); $('payment_ref').required = true;
+    $('feeAmount').textContent = 'UGX ' + Number(s.fee.amount).toLocaleString(); $('feeHow').textContent = s.fee.instructions || '';
+  }
+  maxFiles = s.maxResultFiles || 5; $('maxFiles').textContent = maxFiles;
+  $('class').innerHTML = '<option value="">Choose</option>' + s.classes.map(c => `<option>${esc(c)}</option>`).join('');
+  if (!s.open) { $('closed').classList.remove('hidden'); $('form').classList.add('hidden'); }
+});
+
+function showError(msg) { $('error').textContent = msg; $('error').classList.remove('hidden'); $('error').scrollIntoView({ block: 'center' }); }
+function clearError() { $('error').classList.add('hidden'); }
+
+/* ---------- Passport photo with live preview ---------- */
+function setPhoto(file) {
+  clearError();
+  if (photoURL) { URL.revokeObjectURL(photoURL); photoURL = null; }
+  if (!file) { photoFile = null; $('photo').value = ''; $('frame').classList.remove('has'); $('frame').innerHTML = '<span>Tap to choose a photo</span>';
+    $('photoActions').classList.add('hidden'); $('photoMeta').textContent = 'JPG, PNG or WebP, up to 2 MB. Face the camera against a plain background.'; return; }
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { showError('The passport photo must be a JPG, PNG or WebP image.'); return setPhoto(null); }
+  if (file.size > MAX_PHOTO) { showError('That photo is ' + size(file.size) + '. Please choose one that is 2 MB or smaller.'); return setPhoto(null); }
+  photoFile = file; photoURL = URL.createObjectURL(file);
+  $('frame').classList.add('has'); $('frame').removeAttribute('aria-invalid'); $('photoErr').style.display = 'none';
+  $('frame').innerHTML = `<img alt="Preview of the passport photo" src="${photoURL}">`;
+  $('photoActions').classList.remove('hidden');
+  $('photoMeta').textContent = file.name + ' (' + size(file.size) + ')';
+}
+$('frame').onclick = $('photoChange').onclick = () => $('photo').click();
+$('frame').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('photo').click(); } };
+$('photo').onchange = e => setPhoto(e.target.files[0] || null);
+$('photoRemove').onclick = () => setPhoto(null);
+
+/* ---------- Results documents ---------- */
+function addResults(list) {
+  clearError();
+  for (const f of list) {
+    if (resultFiles.length >= maxFiles) { showError(`You can upload up to ${maxFiles} results documents.`); break; }
+    if (!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type)) { showError(`"${f.name}" is not allowed. Use PDF, JPG, PNG or WebP.`); continue; }
+    if (f.size > MAX_DOC) { showError(`"${f.name}" is ${size(f.size)}. Each file must be 5 MB or smaller.`); continue; }
+    if (resultFiles.some(x => x.name === f.name && x.size === f.size)) continue;
+    resultFiles.push(f);
+  }
+  renderFiles();
+}
+function renderFiles() {
+  $('fileList').querySelectorAll('img.thumb').forEach(i => URL.revokeObjectURL(i.src));
+  $('fileList').innerHTML = resultFiles.map((f, i) => `<li>
+    ${f.type === 'application/pdf' ? '<div class="pdf">PDF</div>' : `<img class="thumb" alt="" src="${URL.createObjectURL(f)}">`}
+    <div class="info"><div class="fname">${esc(f.name)}</div><div class="fsize">${size(f.size)}</div></div>
+    <button type="button" class="ghost" data-i="${i}" aria-label="Remove ${esc(f.name)}">Remove</button></li>`).join('');
+  if (resultFiles.length) { $('dz').removeAttribute('aria-invalid'); $('resultsErr').style.display = 'none'; }
+  $('dzText').textContent = resultFiles.length ? 'Add more files' : 'Drop files here or tap to choose';
+}
+$('fileList').onclick = e => { const b = e.target.closest('button[data-i]'); if (b) { resultFiles.splice(+b.dataset.i, 1); renderFiles(); } };
+$('dz').onclick = () => $('results').click();
+$('dz').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('results').click(); } };
+$('results').onchange = e => { addResults([...e.target.files]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(t => $('dz').addEventListener(t, e => { e.preventDefault(); $('dz').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('dz').addEventListener(t, e => { e.preventDefault(); $('dz').classList.remove('over'); }));
+$('dz').addEventListener('drop', e => addResults([...e.dataTransfer.files]));
+
+/* ---------- Validation and submit ---------- */
+function validate() {
+  let first = null;
+  const bad = el => { el.setAttribute('aria-invalid', 'true'); first = first || el; };
+  for (const el of $('form').querySelectorAll('input[required]:not(#photo), select[required]')) {
+    el.removeAttribute('aria-invalid');
+    if (!el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value)) || (el.type === 'number' && !(+el.value >= +el.min && +el.value <= +el.max)) || (el.type === 'tel' && el.value.replace(/\D/g, '').length < 9)) bad(el);
+  }
+  if (!photoFile) { $('frame').setAttribute('aria-invalid', 'true'); $('photoErr').style.display = 'block'; first = first || $('frame'); }
+  if (!resultFiles.length) { $('dz').setAttribute('aria-invalid', 'true'); $('resultsErr').style.display = 'block'; first = first || $('dz'); }
+  if (first) { first.scrollIntoView({ block: 'center' }); first.focus(); showError('Please complete the highlighted fields.'); }
+  return !first;
+}
+$('form').addEventListener('input', e => e.target.removeAttribute && e.target.removeAttribute('aria-invalid'));
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault(); clearError();
+  if (!validate()) return;
+  const btn = $('submit'); btn.disabled = true; btn.textContent = 'Submitting...';
+  try {
+    const fd = new FormData($('form'));
+    fd.set('photo', photoFile, photoFile.name);
+    resultFiles.forEach(f => fd.append('results', f, f.name));
+    const res = await fetch('/api/apply', { method: 'POST', body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+    $('form').classList.add('hidden'); document.querySelector('.side').classList.add('hidden');
+    $('ref').textContent = '#' + data.reference; $('trackLink').href = 'track.html?ref=' + encodeURIComponent(data.reference);
+    $('done').classList.remove('hidden');
+    scrollTo({ top: 0 });
+  } catch (err) { showError(err.message); }
+  btn.disabled = false; btn.textContent = 'Submit application';
+});
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /track.html
+Disallow: /api/
+Disallow: /uploads/

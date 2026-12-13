@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admissions dashboard</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500;600&display=swap"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="crest" id="crest" aria-hidden="true">S</div>
+  <div><div class="name" id="brand">Admissions</div><div class="sub" id="who">Admissions dashboard</div></div>
+  <div class="grow"></div>
+  <a href="/" target="_blank" rel="noopener"><span class="hide-sm">View application&nbsp;</span>form</a>
+  <button class="link hidden" id="logout">Sign out</button>
+</div></div>
+
+<main class="wide">
+<section id="login" class="card login-wrap">
+  <h2>Sign in</h2><div id="lerr" class="msg err hidden" style="margin-top:12px"></div>
+  <label for="un">Username</label><input id="un" value="admin" autocomplete="username" autocapitalize="none">
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <p><button id="loginBtn">Sign in</button></p>
+</section>
+
+<div id="dash" class="hidden">
+  <div id="alert" class="msg info hidden" role="status"></div>
+  <div id="mailWarn" class="msg err hidden">Emails to parents are <b>not being sent</b> because email is not set up on the server. Decisions still save, but parents get nothing. Add your email login to the <code>.env</code> file, restart the server, then use "Send test email" under Settings.</div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="apps" class="on">Applications</button>
+    <button data-tab="interviews">Interviews</button>
+    <button data-tab="settings" data-admin>Settings</button>
+    <button data-tab="team" data-admin>Team</button>
+  </nav>
+
+  <!-- ===== Applications ===== -->
+  <section id="tab-apps">
+    <div class="stats">
+      <div class="stat"><span>Applications</span><b id="sTotal">0</b></div>
+      <div class="stat"><span>Admitted</span><b id="sAdm">0</b></div>
+      <div class="stat"><span>Waiting list</span><b id="sWait">0</b></div>
+      <div class="stat"><span>Admissions</span><b id="sOpen"></b></div>
+    </div>
+    <div class="card scroll"><h2>Admissions by class</h2>
+      <table class="compact"><thead><tr><th>Class</th><th>Applied</th><th>Pending</th><th>Admitted</th><th>Waiting</th><th>Rejected</th><th>Places filled</th></tr></thead><tbody id="byClass"></tbody></table>
+    </div>
+    <div class="card"><h2>Applications</h2>
+      <div class="toolbar">
+        <div><label for="filter">Class</label><select id="filter"></select></div>
+        <div><label for="statusFilter">Status</label><select id="statusFilter"><option value="">All</option><option value="pending">Pending</option><option value="admitted">Admitted</option><option value="waitlisted">Waiting list</option><option value="rejected">Rejected</option></select></div>
+        <div style="flex:1;min-width:200px"><label for="search">Search</label><input id="search" type="search" placeholder="Student, parent or reference"></div>
+        <button id="exportBtn" class="ghost">Export to Excel</button>
+      </div>
+      <div class="scroll"><table class="stack apps"><thead><tr><th>Photo</th><th>Student</th><th>Parents</th><th>Fee</th><th>Interview</th><th>Status</th><th></th></tr></thead><tbody id="apps"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ===== Interviews ===== -->
+  <section id="tab-interviews" class="hidden">
+    <div class="card">
+      <h2>Interview times</h2>
+      <p class="muted" style="margin-top:0">Add the times you can interview children. Parents choose one on the tracking page.</p>
+      <div class="inline-form">
+        <div><label for="slotAt">Date and time</label><input id="slotAt" type="datetime-local"></div>
+        <div><label for="slotPlace">Place</label><input id="slotPlace" placeholder="e.g. Head office"></div>
+        <div style="flex:0 1 110px"><label for="slotCap">Children</label><input id="slotCap" type="number" min="1" value="5"></div>
+        <button id="addSlot">Add time</button>
+      </div>
+    </div>
+    <div class="card"><h2>Booked times</h2><div id="slotList"></div></div>
+  </section>
+
+  <!-- ===== Settings (administrators) ===== -->
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2>Admissions</h2>
+      <p id="openState" style="margin-top:0"></p><button id="toggle" class="gold"></button>
+      <h3>Places in each class</h3>
+      <p class="muted" style="margin:0 0 4px">The system will not admit more children than this into a class.</p>
+      <div class="grid4" id="limitGrid"></div>
+      <p><button id="saveLimits">Save places</button></p>
+    </div>
+    <div class="card">
+      <h2>Application fee</h2>
+      <p class="muted" style="margin-top:0">Parents pay by mobile money and enter the transaction ID on the form. You confirm each payment. Set 0 for no fee.</p>
+      <div class="grid2"><div><label for="feeAmt">Fee (UGX)</label><input id="feeAmt" type="number" min="0"></div></div>
+      <label for="feeHow">How to pay</label><textarea id="feeHow" rows="3" placeholder="e.g. Send to MTN Mobile Money 0772 000000, name: Our School"></textarea>
+      <p><button id="saveFee">Save fee</button></p>
+    </div>
+    <div class="card">
+      <h2>Admission letter</h2>
+      <p class="muted" style="margin-top:0">Sent as a PDF when you admit a child, and available for parents to download.</p>
+      <div class="grid2">
+        <div><label for="lRep">Reporting date</label><input id="lRep" placeholder="e.g. Monday 3 February 2027"></div>
+        <div><label for="lSig">Signed by</label><input id="lSig" placeholder="e.g. Mr. John Okello, Headteacher"></div>
+      </div>
+      <label for="lFees">Fees and requirements</label><textarea id="lFees" rows="4" placeholder="School fees, uniform, books and other requirements"></textarea>
+      <label for="lExtra">Extra note <small>(optional)</small></label><textarea id="lExtra" rows="2"></textarea>
+      <label for="logo">School logo <small>(PNG or JPG, up to 1 MB)</small> <span id="logoState" class="muted"></span></label><input id="logo" type="file" accept="image/png,image/jpeg">
+      <p><button id="saveLetter">Save letter details</button></p>
+    </div>
+    <div class="card">
+      <h2>Messages to parents</h2>
+      <p id="mailState" style="margin:0 0 8px"></p>
+      <div class="inline-form"><div><label for="testTo">Send a test email to</label><input id="testTo" type="email" placeholder="your own email address"></div><button id="testBtn" class="ghost">Send test email</button></div>
+      <p id="smsState" style="margin:18px 0 8px"></p>
+      <div class="inline-form"><div><label for="testPhone">Send a test text message to</label><input id="testPhone" type="tel" placeholder="0772 000000"></div><button id="testSms" class="ghost">Send test SMS</button></div>
+    </div>
+  </section>
+
+  <!-- ===== Team (administrators) ===== -->
+  <section id="tab-team" class="hidden">
+    <div class="card">
+      <h2>Staff accounts</h2>
+      <p class="muted" style="margin-top:0">Staff can review applications and make decisions. Only administrators can change settings and manage accounts.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
+      <h3>Add a person</h3>
+      <div class="grid2">
+        <div><label for="nuName">Full name</label><input id="nuName"></div>
+        <div><label for="nuUser">Username</label><input id="nuUser" autocapitalize="none"></div>
+        <div><label for="nuPass">Password (8+ characters)</label><input id="nuPass" type="password" autocomplete="new-password"></div>
+        <div><label for="nuRole">Role</label><select id="nuRole"><option value="staff">Staff</option><option value="admin">Administrator</option></select></div>
+      </div>
+      <p><button id="addUser">Add account</button></p>
+    </div>
+    <div class="card"><h2>Recent activity</h2><div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead><tbody id="audit"></tbody></table></div></div>
+  </section>
+</div>
+</main>
+
+<dialog id="detail" aria-labelledby="dTitle">
+  <div class="dlg-head"><h2 id="dTitle"></h2><button id="dClose" type="button">Close</button></div>
+  <div class="dlg-body" id="dBody"></div>
+  <div class="dlg-foot" id="dFoot"></div>
+</dialog>
+<dialog id="photoDlg" class="photo-view"><img id="photoBig" alt=""><div class="dlg-foot"><button class="ghost" id="photoClose" type="button">Close</button></div></dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = sessionStorage.getItem('token'), data = null, openId = null;
+const fileUrl = f => `/uploads/${encodeURIComponent(f)}?t=${encodeURIComponent(token)}`;
+const when = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+const LABEL = { pending: 'pending', admitted: 'admitted', waitlisted: 'waiting list', rejected: 'rejected' };
+
+async function api(url, body, method) {
+  const res = await fetch(url, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'x-token': token || '' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 401 && token) { sessionStorage.removeItem('token'); location.reload(); }
+  if (!res.ok) { const e = new Error(j.error || 'Something went wrong.'); e.data = j; throw e; }
+  return j;
+}
+function flash(text) { $('alert').textContent = text; $('alert').classList.remove('hidden'); scrollTo({ top: 0, behavior: 'smooth' }); }
+const run = async (fn, okMsg) => { try { await fn(); if (okMsg) flash(okMsg); } catch (e) { flash(e.message); } };
+
+/* ---------- sign in ---------- */
+$('loginBtn').onclick = async () => {
+  try { const r = await api('/api/admin/login', { username: $('un').value, password: $('pw').value }); token = r.token; sessionStorage.setItem('token', token); await load(); }
+  catch (e) { $('lerr').textContent = e.message; $('lerr').classList.remove('hidden'); }
+};
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
+$('logout').onclick = () => { sessionStorage.removeItem('token'); location.reload(); };
+
+/* ---------- tabs ---------- */
+function showTab(name) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  ['apps', 'interviews', 'settings', 'team'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== name));
+  if (name === 'team') loadTeam();
+}
+$('tabs').onclick = e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); };
+
+/* ---------- load everything ---------- */
+async function load() {
+  data = await api('/api/admin/overview');
+  const isAdmin = data.me.role === 'admin';
+  $('brand').textContent = data.school; $('crest').textContent = (data.school.trim()[0] || 'S').toUpperCase();
+  $('who').textContent = `${data.me.name} (${isAdmin ? 'administrator' : 'staff'})`;
+  document.title = 'Admissions - ' + data.school;
+  $('login').classList.add('hidden'); $('dash').classList.remove('hidden'); $('logout').classList.remove('hidden');
+  document.querySelectorAll('[data-admin]').forEach(b => b.classList.toggle('hidden', !isAdmin));
+  $('mailWarn').classList.toggle('hidden', data.mailConfigured);
+
+  const apps = data.applications;
+  $('sTotal').textContent = apps.length; $('sAdm').textContent = apps.filter(a => a.status === 'admitted').length;
+  $('sWait').textContent = apps.filter(a => a.status === 'waitlisted').length; $('sOpen').textContent = data.open ? 'Open' : 'Closed';
+
+  const map = Object.fromEntries(data.byClass.map(r => [r.class, r]));
+  $('byClass').innerHTML = data.classes.map(c => { const r = map[c] || {}, lim = data.limits[c], adm = r.admitted || 0, pct = lim ? Math.min(100, Math.round(adm / lim * 100)) : 0;
+    return `<tr><td><b>${esc(c)}</b></td><td>${r.total || 0}</td><td>${r.pending || 0}</td><td>${adm} / ${lim}</td><td>${r.waitlisted || 0}</td><td>${r.rejected || 0}</td><td><div class="bar" title="${pct}% full"><i style="width:${pct}%"></i></div></td></tr>`; }).join('');
+  const cur = $('filter').value;
+  $('filter').innerHTML = '<option value="">All classes</option>' + data.classes.map(c => `<option>${esc(c)}</option>`).join(''); $('filter').value = cur;
+  renderApps(); renderSlots(); fillSettings();
+  if (openId && $('detail').open) openDetail(apps.find(a => a.id === openId));
+}
+
+/* ---------- applications ---------- */
+const slotOf = a => data.slots.find(s => s.id === a.interview_slot_id);
+function renderApps() {
+  const f = $('filter').value, st = $('statusFilter').value, q = $('search').value.trim().toLowerCase(), fee = data.settings.fee_amount > 0;
+  const rows = data.applications.filter(a => (!f || a.class === f) && (!st || a.status === st) && (!q || [a.student_name, a.parent_names, String(a.id)].some(v => v.toLowerCase().includes(q))));
+  $('apps').innerHTML = rows.length ? rows.map(a => { const s = slotOf(a); return `<tr>
+    <td data-l="Photo" class="c-photo"><img class="pp" alt="Photo of ${esc(a.student_name)}" src="${fileUrl(a.photo)}" data-photo="${a.id}"></td>
+    <td data-l="Student" class="c-main"><b>${esc(a.student_name)}</b><br><small>${esc(a.class)}, age ${a.age}, ${esc(a.gender)} &middot; #${a.id}</small></td>
+    <td data-l="Parents">${esc(a.parent_names)}<br><small>${esc(a.parent_phone)}</small></td>
+    <td data-l="Fee">${fee ? (a.paid ? '<span class="tag paid">paid</span>' : a.payment_ref ? '<span class="tag unpaid">check</span>' : '<span class="tag unpaid">unpaid</span>') : '<small>-</small>'}</td>
+    <td data-l="Interview">${s ? esc(when(s.starts_at)) + (a.interview_score ? ' (' + esc(a.interview_score) + ')' : '') : '<small>-</small>'}</td>
+    <td data-l="Status"><span class="tag ${a.status}">${LABEL[a.status]}</span></td>
+    <td class="c-act"><button class="ghost sm" data-view="${a.id}">View</button></td></tr>`; }).join('')
+    : '<tr class="empty"><td colspan="7">No applications match.</td></tr>';
+}
+['filter', 'statusFilter'].forEach(id => $(id).onchange = renderApps);
+$('search').oninput = renderApps;
+$('exportBtn').onclick = () => open(`/api/admin/export.csv?t=${encodeURIComponent(token)}&class=${encodeURIComponent($('filter').value)}&status=${encodeURIComponent($('statusFilter').value)}`);
+
+$('apps').onclick = e => {
+  const v = e.target.closest('[data-view]'), p = e.target.closest('[data-photo]');
+  const id = +(v ? v.dataset.view : p ? p.dataset.photo : 0); if (!id) return;
+  const a = data.applications.find(x => x.id === id);
+  if (v) { openId = id; openDetail(a); } else { $('photoBig').src = fileUrl(a.photo); $('photoBig').alt = 'Photo of ' + a.student_name; $('photoDlg').showModal(); }
+};
+$('photoClose').onclick = () => $('photoDlg').close();
+$('photoDlg').onclick = e => { if (e.target === $('photoDlg')) $('photoDlg').close(); };
+
+function openDetail(a) {
+  const fee = data.settings.fee_amount > 0, s = slotOf(a);
+  $('dTitle').textContent = a.student_name;
+  const docs = a.results_files.length ? a.results_files.map(d => `<a href="${fileUrl(d.file)}" target="_blank" rel="noopener">${/\.pdf$/i.test(d.file) ? 'PDF' : 'Image'}: ${esc(d.name)}</a>`).join('') : '<small>No documents uploaded.</small>';
+  $('dBody').innerHTML = `<div><img class="big" alt="Photo of ${esc(a.student_name)}" src="${fileUrl(a.photo)}">
+      <p style="text-align:center"><span class="tag ${a.status}">${LABEL[a.status]}</span></p></div>
+    <dl class="dl">
+      <dt>Reference</dt><dd>#${a.id}</dd>
+      <dt>Class applied for</dt><dd>${esc(a.class)}</dd>
+      <dt>Age and gender</dt><dd>${a.age}, ${esc(a.gender)}</dd>
+      <dt>Talents and interests</dt><dd>${esc(a.talents) || '-'}</dd>
+      <dt>Previous school</dt><dd>${esc(a.past_school_name)}\n${esc(a.past_school_contact)}</dd>
+      <dt>Previous results</dt><dd><div class="doc-links">${docs}</div>${a.past_results ? `<div style="margin-top:8px">${esc(a.past_results)}</div>` : ''}</dd>
+      <dt>Parents</dt><dd>${esc(a.parent_names)}\n${esc(a.parent_occupations)}</dd>
+      <dt>Contact</dt><dd>${esc(a.parent_email)}\n${esc(a.parent_phone)}</dd>
+      ${fee ? `<dt>Application fee</dt><dd>${a.payment_ref ? 'Transaction ID: <b>' + esc(a.payment_ref) + '</b>' : 'No transaction ID yet'}<br>${a.paid ? '<span class="tag paid">confirmed paid</span>' : '<span class="tag unpaid">not confirmed</span>'}</dd>` : ''}
+      <dt>Interview</dt><dd>${s ? esc(when(s.starts_at)) + (s.place ? ', ' + esc(s.place) : '') : 'Not booked'}
+        <div class="field" style="margin-top:8px"><input id="iScore" placeholder="Score or grade" value="${esc(a.interview_score)}"><textarea id="iNotes" rows="2" placeholder="Interview notes">${esc(a.interview_notes)}</textarea><button class="ghost sm" id="iSave" type="button">Save interview result</button></div></dd>
+      <dt>Applied on</dt><dd>${esc(a.created_at)}</dd>
+    </dl>`;
+  $('dFoot').innerHTML = `<button class="ok" data-act="admitted">Admit</button><button class="ghost" data-act="waitlisted">Waiting list</button><button class="bad" data-act="rejected">Reject</button>
+    <button class="ghost" data-act="mail">Email parent</button>${a.status === 'admitted' ? '<button class="ghost" data-act="letter">Letter (PDF)</button>' : ''}${fee ? `<button class="ghost" data-act="paid">${a.paid ? 'Mark unpaid' : 'Confirm fee paid'}</button>` : ''}`;
+  $('dFoot').onclick = e => { const b = e.target.closest('button[data-act]'); if (!b) return; const act = b.dataset.act;
+    if (act === 'mail') return mail(a.id);
+    if (act === 'letter') return open(`/api/admin/applications/${a.id}/letter.pdf?t=${encodeURIComponent(token)}`);
+    if (act === 'paid') return run(async () => { await api(`/api/admin/applications/${a.id}/paid`, { paid: !a.paid }); await load(); }, a.paid ? 'Marked as not paid.' : 'Fee confirmed.');
+    $('detail').close(); decide(a.id, act); };
+  $('iSave').onclick = () => run(async () => { await api(`/api/admin/applications/${a.id}/interview`, { score: $('iScore').value, notes: $('iNotes').value }); await load(); }, 'Interview result saved.');
+  if (!$('detail').open) $('detail').showModal();
+}
+$('dClose').onclick = () => { openId = null; $('detail').close(); };
+$('detail').onclick = e => { if (e.target === $('detail')) { openId = null; $('detail').close(); } };
+
+async function decide(id, status, noteAsked) {
+  const message = noteAsked ?? prompt(`Add a note to the parent (optional). The ${LABEL[status]} message is sent when you press OK.`);
+  if (message === null) return;
+  try {
+    const r = await api(`/api/admin/applications/${id}/decision`, { status, message });
+    const parts = [r.emailed ? `Email sent to ${r.to}.` : `The email was NOT sent: ${r.emailError || 'unknown error'}`];
+    if (r.smsed === true) parts.push('Text message sent.'); else if (r.smsed === false) parts.push(`Text message NOT sent: ${r.smsError}`);
+    flash('Decision saved. ' + parts.join(' ')); openId = null; load();
+  } catch (e) {
+    if (e.data && e.data.canWaitlist && confirm(e.message + '\n\nPut this child on the waiting list now?')) return decide(id, 'waitlisted', message);
+    flash(e.message);
+  }
+}
+const mail = id => { const m = prompt('Write your message to the parent:'); if (m) run(async () => { const r = await api(`/api/admin/applications/${id}/email`, { message: m }); flash('Email sent to ' + r.to + '.'); }); };
+
+/* ---------- interviews ---------- */
+function renderSlots() {
+  $('slotList').innerHTML = data.slots.length ? data.slots.map(s => {
+    const names = data.applications.filter(a => a.interview_slot_id === s.id).map(a => a.student_name);
+    return `<div class="slot"><div><b>${esc(when(s.starts_at))}</b>${s.place ? ' &middot; ' + esc(s.place) : ''}<small class="muted">${s.booked} of ${s.capacity} booked${names.length ? ': ' + esc(names.join(', ')) : ''}</small></div><button class="ghost sm" data-del="${s.id}">Remove</button></div>`; }).join('')
+    : '<p class="muted" style="margin:0">No interview times yet.</p>';
+}
+$('slotList').onclick = e => { const b = e.target.closest('[data-del]'); if (b && confirm('Remove this interview time?')) run(async () => { await api('/api/admin/slots/' + b.dataset.del, {}, 'DELETE'); await load(); }); };
+$('addSlot').onclick = () => run(async () => { await api('/api/admin/slots', { starts_at: $('slotAt').value, place: $('slotPlace').value, capacity: $('slotCap').value }); $('slotAt').value = ''; await load(); }, 'Interview time added.');
+
+/* ---------- settings ---------- */
+function fillSettings() {
+  if (data.me.role !== 'admin') return;
+  const st = data.settings;
+  $('openState').innerHTML = data.open ? 'Admissions are <b style="color:var(--ok)">open</b>. Parents can apply.' : 'Admissions are <b style="color:var(--bad)">closed</b>. The form is hidden.';
+  $('toggle').textContent = data.open ? 'Close admissions' : 'Open admissions';
+  if (!$('limitGrid').children.length || document.activeElement.closest?.('#limitGrid') == null)
+    $('limitGrid').innerHTML = data.classes.map((c, i) => `<div><label for="lim${i}">${esc(c)}</label><input id="lim${i}" type="number" min="0" value="${data.limits[c]}"></div>`).join('');
+  if (document.activeElement.closest?.('#tab-settings') == null || !$('feeAmt').value) {
+    $('feeAmt').value = st.fee_amount; $('feeHow').value = st.fee_instructions; $('lRep').value = st.letter_reporting; $('lSig').value = st.letter_signatory; $('lFees').value = st.letter_fees; $('lExtra').value = st.letter_extra;
+  }
+  $('logoState').textContent = st.has_logo ? '(logo uploaded)' : '(none yet)';
+  $('mailState').innerHTML = data.mailConfigured ? 'Email is <b style="color:var(--ok)">on</b>. Sending as ' + esc(data.mailFrom) + '.' : 'Email is <b style="color:var(--bad)">off</b>. Parents will not receive emails.';
+  $('smsState').innerHTML = data.smsConfigured ? 'Text messages are <b style="color:var(--ok)">on</b>.' : 'Text messages are <b>off</b>. Optional: add AT_USERNAME and AT_API_KEY (Africa\'s Talking) to the <code>.env</code> file.';
+}
+$('toggle').onclick = () => run(async () => { await api('/api/admin/settings', { open: !data.open }); await load(); });
+$('saveLimits').onclick = () => run(async () => { const limits = {}; data.classes.forEach((c, i) => limits[c] = $('lim' + i).value); await api('/api/admin/settings', { limits }); await load(); }, 'Places saved.');
+$('saveFee').onclick = () => run(async () => { await api('/api/admin/settings', { fee_amount: $('feeAmt').value || 0, fee_instructions: $('feeHow').value }); await load(); }, 'Fee settings saved.');
+$('saveLetter').onclick = () => run(async () => {
+  await api('/api/admin/settings', { letter_reporting: $('lRep').value, letter_signatory: $('lSig').value, letter_fees: $('lFees').value, letter_extra: $('lExtra').value });
+  const f = $('logo').files[0];
+  if (f) { const fd = new FormData(); fd.append('logo', f); const r = await fetch('/api/admin/logo', { method: 'POST', headers: { 'x-token': token }, body: fd }); const j = await r.json(); if (!r.ok) throw new Error(j.error); $('logo').value = ''; }
+  await load();
+}, 'Letter details saved.');
+$('testBtn').onclick = async () => { const b = $('testBtn'); b.disabled = true; b.textContent = 'Sending...'; await run(async () => { await api('/api/admin/test-email', { to: $('testTo').value }); }, 'Test email sent. Check that inbox (and the spam folder).').catch(() => {}); b.disabled = false; b.textContent = 'Send test email'; };
+$('testSms').onclick = () => run(async () => { await api('/api/admin/test-sms', { to: $('testPhone').value }); }, 'Test text message sent.');
+
+/* ---------- team ---------- */
+async function loadTeam() {
+  const [u, l] = await Promise.all([api('/api/admin/users'), api('/api/admin/audit')]);
+  $('users').innerHTML = u.users.map(x => `<tr><td data-l="Username"><b>${esc(x.username)}</b></td><td data-l="Name">${esc(x.name)}</td><td data-l="Role">${x.role === 'admin' ? 'Administrator' : 'Staff'}</td>
+    <td data-l="Status"><span class="tag ${x.active ? 'paid' : 'unpaid'}">${x.active ? 'active' : 'off'}</span></td>
+    <td class="actions" style="justify-content:flex-end"><button class="ghost sm" data-pw="${x.id}">New password</button><button class="ghost sm" data-role="${x.id}" data-to="${x.role === 'admin' ? 'staff' : 'admin'}">${x.role === 'admin' ? 'Make staff' : 'Make admin'}</button><button class="ghost sm" data-act="${x.id}" data-to="${x.active ? 0 : 1}">${x.active ? 'Turn off' : 'Turn on'}</button></td></tr>`).join('');
+  $('audit').innerHTML = l.log.map(r => `<tr><td data-l="When">${esc(r.at)}</td><td data-l="Who">${esc(r.username)}</td><td data-l="What">${esc(r.action)}</td><td data-l="Details">${esc(r.detail)}</td></tr>`).join('') || '<tr><td colspan="4">No activity yet.</td></tr>';
+}
+$('users').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pw) { const p = prompt('Type the new password (8 or more characters):'); if (p) run(async () => { await api('/api/admin/users/' + b.dataset.pw, { password: p }); }, 'Password changed.'); }
+  else if (b.dataset.role) run(async () => { await api('/api/admin/users/' + b.dataset.role, { role: b.dataset.to }); await loadTeam(); });
+  else if (b.dataset.act) run(async () => { await api('/api/admin/users/' + b.dataset.act, { active: b.dataset.to === '1' }); await loadTeam(); });
+};
+$('addUser').onclick = () => run(async () => { await api('/api/admin/users', { name: $('nuName').value, username: $('nuUser').value, password: $('nuPass').value, role: $('nuRole').value }); ['nuName', 'nuUser', 'nuPass'].forEach(i => $(i).value = ''); await loadTeam(); }, 'Account added.');
+
+if (token) load().catch(() => {});
+</script>
+</body></html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Track your application</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500;600&display=swap"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="crest" id="crest" aria-hidden="true">S</div>
+  <div><div class="name" id="brand">School</div><div class="sub">Admissions office</div></div>
+  <div class="grow"></div><a href="/">Apply</a>
+</div></div>
+<main class="wide" style="max-width:760px">
+  <div id="error" class="msg err hidden" role="alert"></div>
+  <div id="ok" class="msg good hidden" role="status"></div>
+
+  <form id="look" class="card" novalidate>
+    <h2>Track your application</h2>
+    <p class="hint" style="margin-top:0">Enter the reference number we gave you and the parent email address used on the form.</p>
+    <label class="req" for="ref">Reference number</label><input id="ref" inputmode="numeric" autocomplete="off" required>
+    <label class="req" for="email">Parent email address</label><input id="email" type="email" autocomplete="email" required>
+    <p><button class="gold" id="go" type="submit">Check status</button></p>
+  </form>
+
+  <div id="result" class="hidden">
+    <p><button type="button" class="ghost sm" id="again">&larr; Check another application</button></p>
+    <div class="card">
+      <h2 id="rName"></h2>
+      <p style="margin:6px 0 12px;color:var(--muted)" id="rMeta"></p>
+      <p style="margin:0"><span class="tag" id="rStatus"></span></p>
+      <p id="rText" style="margin:12px 0 0"></p>
+      <p id="rLetter" class="hidden" style="margin:14px 0 0"><button id="letterBtn" class="ok">Download admission letter (PDF)</button></p>
+    </div>
+    <div class="card hidden" id="feeCard">
+      <h2>Application fee</h2>
+      <p id="feeText" style="margin:0 0 8px;white-space:pre-line"></p>
+      <div id="feeForm" class="hidden"><label for="pref">Mobile money transaction ID</label><input id="pref" autocomplete="off"><p><button id="payBtn" class="ghost">Save transaction ID</button></p></div>
+    </div>
+    <div class="card hidden" id="intCard">
+      <h2>Interview</h2>
+      <p id="intNow" style="margin:0 0 10px"></p>
+      <label for="slot">Choose a time</label><select id="slot"></select>
+      <p><button id="bookBtn">Book this time</button></p>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let creds = null;
+const q0 = new URLSearchParams(location.search).get('ref'); if (q0) { $('ref').value = q0.replace(/\D/g, ''); }
+fetch('/api/status').then(r => r.json()).then(s => { $('brand').textContent = s.school; $('crest').textContent = (s.school.trim()[0] || 'S').toUpperCase(); document.title = 'Track application - ' + s.school; });
+const when = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+function flash(kind, text) { for (const k of ['error', 'ok']) $(k).classList.add('hidden'); const el = $(kind); el.textContent = text; el.classList.remove('hidden'); el.scrollIntoView({ block: 'center' }); }
+async function call(url, extra = {}) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...creds, ...extra }) });
+  if (res.headers.get('content-type')?.includes('application/pdf') && res.ok) return res.blob();
+  const j = await res.json(); if (!res.ok) throw new Error(j.error); return j;
+}
+const TEXT = {
+  pending: 'Your application is being reviewed. We will contact you by email as soon as there is a decision.',
+  admitted: 'Congratulations! Your child has been offered a place. You can download the admission letter below.',
+  waitlisted: 'The class is full at the moment, so your child is on the waiting list.',
+  rejected: 'We are sorry, we were unable to offer a place at this time. Please check your email for details.',
+};
+function show(d) {
+  $('look').classList.add('hidden'); $('result').classList.remove('hidden');
+  $('rName').textContent = d.student_name; $('rMeta').textContent = `${d.class}  |  Reference ${d.reference}`;
+  $('rStatus').textContent = d.status; $('rStatus').className = 'tag ' + d.status;
+  $('rText').textContent = TEXT[d.status] + (d.waitlist_position ? ` Your place on the list: number ${d.waitlist_position}.` : '');
+  $('rLetter').classList.toggle('hidden', !d.letter);
+  $('feeCard').classList.toggle('hidden', !d.fee);
+  if (d.fee) {
+    $('feeText').textContent = d.fee.paid ? `Your fee of UGX ${Number(d.fee.amount).toLocaleString()} has been confirmed. Thank you.`
+      : d.fee.payment_ref ? `Transaction ID received: ${d.fee.payment_ref}. We will confirm your payment shortly.`
+      : `Please pay UGX ${Number(d.fee.amount).toLocaleString()}.\n${d.fee.instructions || ''}`;
+    $('feeForm').classList.toggle('hidden', d.fee.paid || !!d.fee.payment_ref);
+  }
+  const show = d.status !== 'rejected' && (d.interview_slots.length || d.interview);
+  $('intCard').classList.toggle('hidden', !show);
+  if (show) {
+    $('intNow').innerHTML = d.interview ? `Your interview: <b>${esc(when(d.interview.starts_at))}</b>${d.interview.place ? ' at ' + esc(d.interview.place) : ''}.` : 'Please choose an interview time.';
+    $('slot').innerHTML = d.interview_slots.map(s => `<option value="${s.id}" ${d.interview && d.interview.id === s.id ? 'selected' : ''}>${esc(when(s.starts_at))}${s.place ? ' - ' + esc(s.place) : ''}</option>`).join('');
+    $('bookBtn').textContent = d.interview ? 'Change to this time' : 'Book this time';
+    $('bookBtn').disabled = !d.interview_slots.length;
+  }
+}
+$('look').onsubmit = async e => {
+  e.preventDefault(); creds = { ref: $('ref').value.replace(/\D/g, ''), email: $('email').value.trim() };
+  $('go').disabled = true;
+  try { show(await call('/api/track')); $('error').classList.add('hidden'); } catch (err) { flash('error', err.message); }
+  $('go').disabled = false;
+};
+$('again').onclick = () => { $('result').classList.add('hidden'); $('look').classList.remove('hidden'); $('ok').classList.add('hidden'); $('error').classList.add('hidden'); };
+$('bookBtn').onclick = async () => { try { show(await call('/api/track/book', { slot_id: $('slot').value })); flash('ok', 'Your interview time is saved.'); } catch (e) { flash('error', e.message); } };
+$('payBtn').onclick = async () => { try { show(await call('/api/track/payment', { payment_ref: $('pref').value })); flash('ok', 'Thank you. We have your transaction ID.'); } catch (e) { flash('error', e.message); } };
+$('letterBtn').onclick = async () => {
+  try { const blob = await call('/api/track/letter'); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Admission-letter.pdf'; a.click(); }
+  catch (e) { flash('error', e.message); }
+};
+</script>
+</body></html>
